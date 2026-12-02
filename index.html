@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123c35"><title>حسابات خيرالله</title>
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#18332e;--muted:#71817d;--main:#14594d;--accent:#d9eee7;--line:#e4ebe8;--red:#b54141;--gold:#a36a13}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;font-size:16px}
+header{background:linear-gradient(130deg,#123c35,#1c6a59);color:white;padding:22px 18px 18px;border-radius:0 0 24px 24px}
+header h1{font-size:23px;margin:0 0 6px}header p{margin:0;color:#d2e9e2;font-size:13px}
+main{max-width:900px;margin:auto;padding:14px 12px 100px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 0;position:sticky;top:0;background:var(--bg);z-index:3}
+nav button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--ink);border-radius:13px;padding:11px 14px;font-weight:bold}
+nav button.active{background:var(--main);color:white;border-color:var(--main)}
+.panel{display:none}.panel.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0 14px}
+.card,.box{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:0 3px 12px #18332e08}
+.card small{color:var(--muted);display:block;margin-bottom:8px}.card strong{font-size:21px;overflow-wrap:anywhere}
+h2{font-size:19px;margin:12px 0}h3{font-size:16px;margin:0 0 12px}
+button,.btn{cursor:pointer;font:inherit}.primary{background:var(--main);color:white;border:0;border-radius:12px;padding:12px 15px;font-weight:bold}
+.secondary{background:var(--accent);color:var(--main);border:0;border-radius:12px;padding:10px 13px;font-weight:bold}
+.danger{background:#faeaea;color:var(--red);border:0;border-radius:10px;padding:8px 10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
+input,select,textarea{width:100%;border:1px solid #dbe5e1;background:#fff;border-radius:11px;padding:12px;font:inherit;color:var(--ink);min-width:0}
+textarea{min-height:75px;grid-column:1/-1}
+.full{grid-column:1/-1}
+.list{display:grid;gap:8px;margin-top:12px}
+.item{background:white;border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item b{display:block;margin-bottom:5px}.muted{color:var(--muted);font-size:12px}.amount{font-weight:bold;white-space:nowrap}.credit{color:#14734f}.debit{color:#b54141}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.search{margin:10px 0}
+.notice{background:#fff8e8;color:#805719;padding:12px;border-radius:12px;font-size:13px;line-height:1.7;margin:12px 0}
+table{width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden;font-size:13px}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:right}th{background:#eaf2ef}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 10px}
+@media(max-width:520px){form{grid-template-columns:1fr}.cards{gap:8px}.card{padding:12px}.card strong{font-size:18px}header h1{font-size:20px}}
+</style></head>
+<body>
+<header><h1>حسابات خيرالله</h1><p>نظامك المحاسبي لإدارة الحسابات والعمليات والمخزون والصندوق</p></header>
+<main>
+<nav id="tabs">
+<button class="active" data-tab="home">الرئيسية</button><button data-tab="accounts">الحسابات</button><button data-tab="ops">العمليات</button><button data-tab="reports">التقارير</button><button data-tab="inventory">المخزون</button><button data-tab="cash">الصندوق</button><button data-tab="invoices">الفواتير</button><button data-tab="tools">العملات والأدوات</button><button data-tab="settings">الإعدادات والنسخ</button>
+</nav>
+<section id="home" class="panel active">
+<div class="cards">
+<div class="card"><small>عدد الحسابات</small><strong id="nAccounts">0</strong></div>
+<div class="card"><small>عدد العمليات</small><strong id="nOps">0</strong></div>
+<div class="card"><small>إجمالي المبالغ المدينة</small><strong id="debitTotal">0</strong></div>
+<div class="card"><small>إجمالي المبالغ الدائنة</small><strong id="creditTotal">0</strong></div>
+</div>
+<div class="box"><div class="row"><h3>آخر العمليات</h3><button class="secondary" onclick="tab('ops')">عرض الكل</button></div><div id="recent" class="list"></div></div>
+<div class="notice">بياناتك تحفظ محلياً على هذا الجهاز. أنشئ نسخة احتياطية بانتظام، خصوصاً قبل تغيير الهاتف أو حذف بيانات المتصفح.</div>
+</section>
+
+<section id="accounts" class="panel">
+<div class="box"><h3>إضافة حساب جديد</h3><form id="accountForm">
+<div><label>اسم الحساب *</label><input id="aName" required placeholder="اسم العميل أو المورد"></div>
+<div><label>التصنيف</label><input id="aCat" placeholder="عملاء، موردون، شخصي..."></div>
+<div><label>رقم الهاتف</label><input id="aPhone" inputmode="tel"></div>
+<div><label>العملة الأساسية</label><select id="aCurrency"></select></div>
+<div class="full"><label>ملاحظات</label><input id="aNote"></div>
+<button class="primary full">حفظ الحساب</button></form></div>
+<input class="search" id="accountSearch" placeholder="ابحث عن حساب أو تصنيف...">
+<div id="accountList" class="list"></div>
+</section>
+
+<section id="ops" class="panel">
+<div class="box"><h3>تسجيل عملية مالية</h3><form id="opForm">
+<div><label>الحساب *</label><select id="oAccount" required></select></div>
+<div><label>نوع العملية</label><select id="oType"><option value="debt">دين (عليه)</option><option value="payment">قبض منه</option><option value="credit">إضافة رصيد دائن</option><option value="debit">خصم رصيد</option><option value="expense">مصروف</option><option value="income">إيراد</option></select></div>
+<div><label>المبلغ *</label><input id="oAmount" type="number" min="0.01" step="any" required></div>
+<div><label>العملة</label><select id="oCurrency"></select></div>
+<div><label>التاريخ</label><input id="oDate" type="date" required></div>
+<div><label>رقم مرجعي (اختياري)</label><input id="oRef"></div>
+<div class="full"><label>البيان / التفاصيل</label><textarea id="oDesc" placeholder="تفاصيل العملية..."></textarea></div><div class="full"><label>إرفاق صور للعملية (فاتورة، إيصال، مستند)</label><input id="opFiles" type="file" accept="image/*" multiple></div>
+<button class="primary full">حفظ العملية</button></form></div>
+<div class="row"><h3>سجل العمليات</h3><button class="secondary" onclick="exportCSV()">تصدير CSV</button></div>
+<input class="search" id="opSearch" placeholder="ابحث باسم الحساب أو التفاصيل..."><div id="opList" class="list"></div>
+</section>
+
+<section id="reports" class="panel">
+<div class="box"><h3>ملخص التقارير</h3>
+<div class="row"><label>من تاريخ</label><input id="rFrom" type="date" style="max-width:180px"></div>
+<div class="row" style="margin-top:8px"><label>إلى تاريخ</label><input id="rTo" type="date" style="max-width:180px"></div>
+<button class="primary" style="margin-top:12px" onclick="renderReports()">تحديث التقرير</button>
+<div id="reportOut" style="margin-top:14px"></div>
+</div>
+<div class="box" style="margin-top:12px"><h3>كشف حساب</h3><select id="rAccount"></select><button class="secondary" style="margin-top:10px" onclick="statement()">عرض الكشف</button><div id="statementOut"></div></div>
+</section>
+
+
+<section id="inventory" class="panel">
+<div class="box"><h3>إضافة صنف للمخزون</h3><form id="productForm"><div><label>اسم الصنف *</label><input id="pName" required></div><div><label>رمز الصنف</label><input id="pSku"></div><div><label>الكمية الحالية *</label><input id="pQty" type="number" min="0" step="any" required></div><div><label>سعر الشراء</label><input id="pCost" type="number" min="0" step="any" value="0"></div><div><label>سعر البيع</label><input id="pPrice" type="number" min="0" step="any" value="0"></div><div><label>العملة</label><select id="pCurrency"></select></div><button class="primary full">حفظ الصنف</button></form></div>
+<div class="box" style="margin-top:12px"><h3>حركة المخزون (شراء / بيع)</h3><form id="stockForm"><div><label>الصنف</label><select id="sProduct"></select></div><div><label>نوع الحركة</label><select id="sType"><option value="in">إدخال / شراء</option><option value="out">إخراج / بيع</option></select></div><div><label>الكمية</label><input id="sQty" type="number" min="0.01" step="any" required></div><div><label>ملاحظة</label><input id="sNote"></div><button class="secondary full">تسجيل الحركة</button></form></div>
+<div id="productList" class="list"></div>
+</section>
+<section id="cash" class="panel">
+<div class="cards"><div class="card"><small>إجمالي الوارد للصندوق</small><strong id="cashIn">0</strong></div><div class="card"><small>إجمالي المنصرف</small><strong id="cashOut">0</strong></div><div class="card"><small>رصيد الصندوق</small><strong id="cashBalance">0</strong></div></div>
+<div class="box"><h3>تسجيل حركة صندوق</h3><form id="cashForm"><div><label>نوع الحركة</label><select id="cType"><option value="in">قبض / وارد</option><option value="out">صرف / منصرف</option></select></div><div><label>المبلغ</label><input id="cAmount" type="number" min="0.01" step="any" required></div><div><label>العملة</label><select id="cCurrency"></select></div><div><label>التاريخ</label><input id="cDate" type="date" required></div><div class="full"><label>البيان</label><input id="cDesc" required></div><button class="primary full">حفظ الحركة</button></form></div><div id="cashList" class="list"></div>
+</section>
+<section id="invoices" class="panel">
+<div class="box"><h3>إنشاء فاتورة مبيعات أو مشتريات</h3><form id="invoiceForm">
+<div><label>نوع الفاتورة</label><select id="invType"><option value="sale">فاتورة مبيعات</option><option value="purchase">فاتورة مشتريات</option></select></div>
+<div><label>رقم الفاتورة</label><input id="invNo" placeholder="يُنشأ تلقائياً إذا تركته فارغاً"></div>
+<div><label>اسم العميل / المورد</label><input id="invParty" required></div><div><label>التاريخ</label><input id="invDate" type="date" required></div>
+<div><label>اسم الصنف / الخدمة</label><input id="invItem" required></div><div><label>الكمية</label><input id="invQty" type="number" min="0.001" step="any" value="1" required></div>
+<div><label>سعر الوحدة</label><input id="invPrice" type="number" min="0" step="any" required></div><div><label>العملة</label><select id="invCurrency"></select></div>
+<div class="full"><label>ملاحظات</label><textarea id="invNotes"></textarea></div>
+<div class="full"><label>صور الفاتورة والمرفقات</label><input id="invFiles" type="file" accept="image/*" multiple></div>
+<div class="full muted" id="invTotalPreview">الإجمالي: 0</div><button class="primary full">حفظ الفاتورة</button></form></div>
+<div class="box" style="margin-top:12px"><h3>سجل الفواتير</h3><div id="invoiceList" class="list"></div></div>
+</section>
+<section id="tools" class="panel">
+<div class="box"><h3>أسعار صرف العملات</h3><p class="muted">أدخل سعر الصرف يدوياً. السعر يعني كم وحدة من العملة الأساسية تساوي وحدة واحدة من العملة الأخرى. لا يتم جلب أسعار مباشرة من الإنترنت في هذه النسخة.</p><form id="rateForm"><div><label>العملة</label><select id="rateCurrency"></select></div><div><label>السعر مقابل العملة الأساسية</label><input id="rateValue" type="number" min="0.000001" step="any" required></div><button class="secondary full">حفظ سعر الصرف</button></form><div id="rateList" class="list"></div></div>
+<div class="box" style="margin-top:12px"><h3>محول العملات</h3><form id="convertForm"><div><label>المبلغ</label><input id="cvAmount" type="number" min="0" step="any" value="1"></div><div><label>من عملة</label><select id="cvFrom"></select></div><div><label>إلى عملة</label><select id="cvTo"></select></div><button class="primary full">تحويل</button></form><h2 id="convertResult">—</h2></div>
+<div class="box" style="margin-top:12px"><h3>رسالة جاهزة للعميل</h3><div><label>الحساب</label><select id="msgAccount"></select></div><button class="secondary" style="margin-top:10px" onclick="shareBalance()">إنشاء ومشاركة رسالة الرصيد</button><p class="muted">يفتح خيارات المشاركة في الهاتف؛ الإرسال التلقائي عبر واتساب أو SMS يحتاج موافقة المستخدم وتطبيقاً داعماً.</p></div>
+<div class="box" style="margin-top:12px"><h3>قفل التطبيق برمز</h3><p class="muted">قفل بسيط داخل صفحة التطبيق، وليس بديلاً عن قفل الهاتف أو بصمة أندرويد.</p><div><label>رمز القفل (4 أرقام أو أكثر)</label><input id="pinInput" type="password" inputmode="numeric" minlength="4" placeholder="أدخل رمزاً جديداً"></div><div class="actions" style="margin-top:8px"><button class="secondary" onclick="setPin()">حفظ الرمز</button><button class="danger" onclick="removePin()">إزالة الرمز</button><button class="secondary" onclick="lockNow()">قفل الآن</button></div></div>
+</section>
+
+<section id="settings" class="panel">
+<div class="box"><h3>بيانات النشاط التجاري</h3><form id="businessForm">
+<div><label>اسم النشاط</label><input id="bizName" placeholder="اسم المؤسسة"></div><div><label>رقم الهاتف</label><input id="bizPhone"></div>
+<div><label>البريد الإلكتروني</label><input id="bizEmail" type="email"></div><div><label>العملة الافتراضية</label><select id="baseCurrency"></select></div>
+<button class="primary full">حفظ البيانات</button></form></div>
+<div class="box" style="margin-top:12px"><h3>إدارة العملات</h3><form id="currencyForm"><div><label>رمز العملة</label><input id="curCode" required placeholder="YER"></div><div><label>اسم العملة</label><input id="curName" required placeholder="ريال يمني"></div><button class="secondary full">إضافة العملة</button></form><div id="currencyList" class="list"></div></div>
+<div class="box" style="margin-top:12px"><h3>النسخ الاحتياطي والاستعادة</h3><p class="muted">احفظ كل الحسابات والعمليات والإعدادات في ملف JSON، ثم استعده عند الحاجة.</p>
+<div class="actions"><button class="primary" onclick="backup()">تنزيل نسخة احتياطية</button><label class="secondary" style="padding:10px 13px;border-radius:10px;cursor:pointer">استعادة نسخة<input type="file" id="restoreFile" accept=".json,application/json" hidden></label></div>
+<p class="muted">الاستعادة الافتراضية تستبدل البيانات الحالية. يمكنك اختيار الدمج من نافذة التأكيد.</p></div>
+<div class="box" style="margin-top:12px"><h3>حقوق التطبيق</h3><b>تطوير وبرمجة خيرالله الفاطمي</b><p>للتواصل: 770377692</p></div>
+<div class="notice">ملاحظة: هذه نسخة تطوير محلية. أسعار الصرف تُدخل يدوياً، ومشاركة الرسائل تتم بعد موافقتك. لم يتم بعد تفعيل المزامنة السحابية أو الرسائل التلقائية أو صلاحيات المستخدمين والبصمة الأصلية.</div>
+</section>
+<footer>تطوير وبرمجة خيرالله الفاطمي · 770377692</footer>
+</main>
+<script>
+const KEY='khairallah_accounts_v1';
+let db=load();
+function fresh(){return {accounts:[],ops:[],currencies:[{code:'YER',name:'ريال يمني'},{code:'SAR',name:'ريال سعودي'},{code:'USD',name:'دولار أمريكي'}],business:{name:'',phone:'',email:'',base:'YER'},products:[],stockMoves:[],cash:[],invoices:[],rates:{YER:1},pin:''}}
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY))||fresh();let f=fresh();for(let k of Object.keys(f))if(d[k]===undefined)d[k]=f[k];d.ops.forEach(o=>{if(!Array.isArray(o.attachments))o.attachments=[]});d.invoices.forEach(v=>{if(!Array.isArray(v.attachments))v.attachments=[]});return d}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(v,c){return Number(v||0).toLocaleString('ar',{maximumFractionDigits:2})+' '+(c||'')}
+function dateNow(){return new Date().toISOString().slice(0,10)}
+function tab(t){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===t));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function balance(aid){let bal=0;db.ops.filter(o=>o.account===aid).forEach(o=>bal+=signed(o));return bal}
+function signed(o){return ['debt','debit','expense'].includes(o.type)?-Number(o.amount):Number(o.amount)}
+function typeName(t){return ({debt:'دين',payment:'قبض',credit:'إضافة رصيد',debit:'خصم رصيد',expense:'مصروف',income:'إيراد'})[t]||t}
+function populate(){
+ let opts=db.currencies.map(c=>`<option value="${esc(c.code)}">${esc(c.code)} — ${esc(c.name)}</option>`).join('');
+ ['aCurrency','oCurrency','baseCurrency','pCurrency','cCurrency','rateCurrency','cvFrom','cvTo','invCurrency'].forEach(k=>{let el=document.getElementById(k);if(el)el.innerHTML=opts});
+ let acc=db.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+ ['oAccount','rAccount','msgAccount'].forEach(k=>{let el=document.getElementById(k);if(el)el.innerHTML=acc||'<option value="">لا توجد حسابات</option>'});
+ let ps=db.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');let sp=document.getElementById('sProduct');if(sp)sp.innerHTML=ps||'<option value="">لا توجد أصناف</option>';
+ let rc=document.getElementById('rateCurrency');if(rc)rc.innerHTML=opts;
+ document.getElementById('baseCurrency').value=db.business.base||'YER';
+}
+function render(){
+ populate();
+ document.getElementById('nAccounts').textContent=db.accounts.length;
+ document.getElementById('nOps').textContent=db.ops.length;
+ let deb=db.ops.filter(o=>signed(o)<0).reduce((s,o)=>s+Number(o.amount),0);
+ let cre=db.ops.filter(o=>signed(o)>0).reduce((s,o)=>s+Number(o.amount),0);
+ document.getElementById('debitTotal').textContent=money(deb,'');
+ document.getElementById('creditTotal').textContent=money(cre,'');
+ document.getElementById('recent').innerHTML=db.ops.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map(opHtml).join('')||'<p class="muted">لا توجد عمليات بعد.</p>';
+ let q=(document.getElementById('accountSearch')?.value||'').toLowerCase();
+ document.getElementById('accountList').innerHTML=db.accounts.filter(a=>(a.name+' '+a.category+' '+a.phone).toLowerCase().includes(q)).map(a=>`<div class="item"><div><b>${esc(a.name)}</b><span class="muted">${esc(a.category||'بدون تصنيف')} · ${esc(a.phone||'')}</span><div class="amount ${balance(a.id)<0?'debit':'credit'}">${money(Math.abs(balance(a.id)),a.currency)} ${balance(a.id)<0?'مدين':'دائن'}</div></div><div class="actions"><button class="secondary" onclick="quickOp('${a.id}')">عملية</button><button class="danger" onclick="delAccount('${a.id}')">حذف</button></div></div>`).join('')||'<p class="muted">لا توجد حسابات.</p>';
+ let oq=(document.getElementById('opSearch')?.value||'').toLowerCase();
+ document.getElementById('opList').innerHTML=db.ops.slice().sort((a,b)=>b.date.localeCompare(a.date)).filter(o=>{let a=db.accounts.find(x=>x.id===o.account);return ((a?.name||'')+' '+o.desc+' '+o.ref+' '+typeName(o.type)).toLowerCase().includes(oq)}).map(opHtml).join('')||'<p class="muted">لا توجد عمليات.</p>';
+ let il=document.getElementById('invoiceList');if(il)il.innerHTML=db.invoices.slice().reverse().map(invoiceHtml).join('')||'<p class="muted">لا توجد فواتير محفوظة.</p>';
+ document.getElementById('currencyList').innerHTML=db.currencies.map(c=>`<div class="item"><b>${esc(c.code)} — ${esc(c.name)}</b><button class="danger" onclick="delCurrency('${c.code}')">حذف</button></div>`).join('');
+ document.getElementById('bizName').value=db.business.name||'';document.getElementById('bizPhone').value=db.business.phone||'';document.getElementById('bizEmail').value=db.business.email||'';
+ let pl=document.getElementById('productList');if(pl)pl.innerHTML=db.products.map(p=>`<div class="item"><div><b>${esc(p.name)}</b><span class="muted">${esc(p.sku||'بدون رمز')} · سعر البيع ${money(p.price,p.currency)}</span><div class="amount">المتوفر: ${Number(p.qty)} ${esc(p.currency)}</div></div><button class="danger" onclick="deleteProduct('${p.id}')">حذف</button></div>`).join('')||'<p class="muted">لا توجد أصناف مسجلة.</p>';
+ let cl=document.getElementById('cashList');if(cl)cl.innerHTML=db.cash.slice().reverse().map(c=>`<div class="item"><div><b>${c.type==='in'?'قبض':'صرف'} — ${money(c.amount,c.currency)}</b><span class="muted">${esc(c.date)} · ${esc(c.desc)}</span></div><button class="danger" onclick="deleteCash('${c.id}')">حذف</button></div>`).join('')||'<p class="muted">لا توجد حركات صندوق.</p>';
+ let ci=db.cash.filter(x=>x.type==='in').reduce((a,x)=>a+Number(x.amount),0),co=db.cash.filter(x=>x.type==='out').reduce((a,x)=>a+Number(x.amount),0);if(document.getElementById('cashIn')){cashIn.textContent=money(ci,'');cashOut.textContent=money(co,'');cashBalance.textContent=money(ci-co,'')}
+ let rl=document.getElementById('rateList');if(rl)rl.innerHTML=db.currencies.map(c=>`<div class="item"><b>${esc(c.code)} — ${Number(db.rates[c.code]|| (c.code===db.business.base?1:0))||'غير محدد'}</b></div>`).join('');
+
+}
+function attachmentHtml(arr){return (arr||[]).map((a,i)=>`<a href="${a.data}" target="_blank" title="${esc(a.name)}"><img src="${a.data}" alt="مرفق" style="width:62px;height:62px;object-fit:cover;border-radius:9px;margin:4px"></a>`).join('')}
+function opHtml(o){let a=db.accounts.find(x=>x.id===o.account);return `<div class="item"><div><b>${esc(a?.name||'حساب محذوف')} — ${typeName(o.type)}</b><span class="muted">${esc(o.date)} · ${esc(o.desc||'بدون تفاصيل')}</span><div>${attachmentHtml(o.attachments)}</div></div><div class="amount ${signed(o)<0?'debit':'credit'}">${signed(o)<0?'−':'+'}${money(o.amount,o.currency)}<div class="actions"><button class="danger" onclick="delOp('${o.id}')">حذف</button></div></div></div>`}
+document.getElementById('accountForm').onsubmit=e=>{e.preventDefault();db.accounts.push({id:id(),name:aName.value.trim(),category:aCat.value.trim(),phone:aPhone.value.trim(),currency:aCurrency.value,note:aNote.value});e.target.reset();save();};
+document.getElementById('opForm').onsubmit=async e=>{e.preventDefault();if(!db.accounts.some(a=>a.id===oAccount.value))return alert('أضف حساباً أولاً');try{let attachments=await readImages(opFiles.files);db.ops.push({id:id(),account:oAccount.value,type:oType.value,amount:Number(oAmount.value),currency:oCurrency.value,date:oDate.value,ref:oRef.value,desc:oDesc.value,attachments});e.target.reset();oDate.value=dateNow();save();}catch(err){alert(err.message||'تعذر حفظ الصور. جرّب صوراً أصغر حجماً.')}};
+document.getElementById('businessForm').onsubmit=e=>{e.preventDefault();db.business={name:bizName.value,phone:bizPhone.value,email:bizEmail.value,base:baseCurrency.value};save();alert('تم حفظ بيانات النشاط');};
+document.getElementById('currencyForm').onsubmit=e=>{e.preventDefault();let code=curCode.value.trim().toUpperCase();if(db.currencies.some(c=>c.code===code))return alert('العملة موجودة');db.currencies.push({code,name:curName.value.trim()});e.target.reset();save();};
+function delCurrency(c){if(c===db.business.base||db.accounts.some(a=>a.currency===c)||db.ops.some(o=>o.currency===c))return alert('لا يمكن حذف عملة مستخدمة');if(confirm('حذف العملة؟')){db.currencies=db.currencies.filter(x=>x.code!==c);save()}}
+function delAccount(a){if(!confirm('حذف الحساب؟ ستبقى عملياته محفوظة دون ربط.'))return;db.accounts=db.accounts.filter(x=>x.id!==a);save()}
+function delOp(a){if(confirm('حذف العملية؟')){db.ops=db.ops.filter(x=>x.id!==a);save()}}
+function quickOp(a){tab('ops');oAccount.value=a;oAmount.focus()}
+document.getElementById('accountSearch').oninput=render;document.getElementById('opSearch').oninput=render;
+function backup(){let blob=new Blob([JSON.stringify({...db,backupDate:new Date().toISOString(),app:'KhairallahAccounts'},null,2)],{type:'application/json'});let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='KhairallahAccounts_Backup_'+dateNow()+'.json';a.click();URL.revokeObjectURL(u)}
+document.getElementById('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.accounts)||!Array.isArray(x.ops)||!Array.isArray(x.currencies))throw Error();let merge=confirm('موافق = دمج مع البيانات الحالية\\nإلغاء = استبدال البيانات الحالية');if(merge){let ids=new Set(db.accounts.map(a=>a.id));db.accounts.push(...x.accounts.filter(a=>!ids.has(a.id)));let oi=new Set(db.ops.map(a=>a.id));db.ops.push(...x.ops.filter(o=>!oi.has(o.id)));let vi=new Set((db.invoices||[]).map(a=>a.id));db.invoices.push(...(x.invoices||[]).filter(v=>!vi.has(v.id)));x.currencies.forEach(c=>{if(!db.currencies.some(y=>y.code===c.code))db.currencies.push(c)});}else{db={accounts:x.accounts,ops:x.ops,currencies:x.currencies,business:x.business||fresh().business,products:x.products||[],stockMoves:x.stockMoves||[],cash:x.cash||[],invoices:x.invoices||[],rates:x.rates||{YER:1},pin:x.pin||''}}save();alert('تمت الاستعادة')}catch(err){alert('ملف النسخة غير صالح')}e.target.value=''};
+function exportCSV(){let rows=[['التاريخ','الحساب','النوع','المبلغ','العملة','التفاصيل']];db.ops.forEach(o=>rows.push([o.date,db.accounts.find(a=>a.id===o.account)?.name||'',typeName(o.type),o.amount,o.currency,o.desc]));let csv='\\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\\n');let b=new Blob([csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='KhairallahAccounts_Operations.csv';a.click();URL.revokeObjectURL(u)}
+function filtered(){let f=rFrom.value,t=rTo.value;return db.ops.filter(o=>(!f||o.date>=f)&&(!t||o.date<=t))}
+function renderReports(){let ops=filtered(),sumIn=ops.filter(o=>signed(o)>0).reduce((s,o)=>s+Number(o.amount),0),sumOut=ops.filter(o=>signed(o)<0).reduce((s,o)=>s+Number(o.amount),0);reportOut.innerHTML=`<div class="cards"><div class="card"><small>عدد العمليات</small><strong>${ops.length}</strong></div><div class="card"><small>إجمالي الداخل</small><strong>${money(sumIn,'')}</strong></div><div class="card"><small>إجمالي الخارج</small><strong>${money(sumOut,'')}</strong></div><div class="card"><small>الصافي</small><strong>${money(sumIn-sumOut,'')}</strong></div></div><button class="secondary" onclick="window.print()">طباعة / حفظ PDF</button>`}
+function statement(){let aid=rAccount.value,a=db.accounts.find(x=>x.id===aid);if(!a){statementOut.innerHTML='';return}let os=db.ops.filter(o=>o.account===aid).sort((x,y)=>x.date.localeCompare(y.date));let b=0;let rows=os.map(o=>{b+=signed(o);return `<tr><td>${esc(o.date)}</td><td>${typeName(o.type)}</td><td>${money(o.amount,o.currency)}</td><td>${esc(o.desc||'')}</td><td>${money(Math.abs(b),a.currency)} ${b<0?'مدين':'دائن'}</td></tr>`}).join('');statementOut.innerHTML=`<h3>${esc(a.name)}</h3><p>الرصيد الحالي: <b>${money(Math.abs(balance(aid)),a.currency)} ${balance(aid)<0?'مدين':'دائن'}</b></p><div style="overflow:auto"><table><thead><tr><th>التاريخ</th><th>العملية</th><th>المبلغ</th><th>التفاصيل</th><th>الرصيد</th></tr></thead><tbody>${rows}</tbody></table></div><button class="secondary" onclick="window.print()">طباعة / PDF</button>`}
+
+async function readImages(files){let out=[];for(const f of Array.from(files||[])){if(!f.type.startsWith('image/'))continue;if(f.size>12*1024*1024)throw Error('حجم الصورة أكبر من 12 ميجابايت');let data=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('تعذرت قراءة الصورة'));r.readAsDataURL(f)});let compressed=await new Promise((resolve,reject)=>{let im=new Image();im.onload=()=>{let scale=Math.min(1,1400/Math.max(im.width,im.height));let c=document.createElement('canvas');c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',0.76))};im.onerror=()=>reject(Error('ملف صورة غير صالح'));im.src=data});out.push({name:f.name,data:compressed})}return out}
+function invoiceHtml(v){return `<div class="item"><div style="min-width:0"><b>${v.type==='sale'?'مبيعات':'مشتريات'} — ${esc(v.no)}</b><span class="muted">${esc(v.party)} · ${esc(v.date)} · ${money(v.total,v.currency)}</span><div class="muted">${esc(v.item)} (${v.qty} × ${v.price})</div><div>${attachmentHtml(v.attachments)}</div></div><div class="actions"><button class="secondary" onclick="printInvoice('${v.id}')">طباعة</button><button class="danger" onclick="deleteInvoice('${v.id}')">حذف</button></div></div>`}
+function printInvoice(iid){let v=db.invoices.find(x=>x.id===iid);if(!v)return;let w=window.open('','_blank');if(!w)return alert('اسمح بفتح نافذة الطباعة');w.document.write(`<html lang="ar" dir="rtl"><meta charset="utf-8"><title>فاتورة ${esc(v.no)}</title><body style="font-family:Tahoma,Arial;padding:25px"><h2>${esc(db.business.name||'حسابات خيرالله')}</h2><h3>${v.type==='sale'?'فاتورة مبيعات':'فاتورة مشتريات'}</h3><p>رقم الفاتورة: ${esc(v.no)} | التاريخ: ${esc(v.date)}</p><p>العميل / المورد: ${esc(v.party)}</p><table border="1" cellpadding="10" cellspacing="0" width="100%"><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr><tr><td>${esc(v.item)}</td><td>${v.qty}</td><td>${v.price}</td><td>${v.total} ${esc(v.currency)}</td></tr></table><p>ملاحظات: ${esc(v.notes||'—')}</p><p>تطوير وبرمجة خيرالله الفاطمي · 770377692</p><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
+function deleteInvoice(iid){if(confirm('حذف الفاتورة ومرفقاتها؟')){db.invoices=db.invoices.filter(x=>x.id!==iid);save()}}
+document.getElementById('invoiceForm').onsubmit=async e=>{e.preventDefault();try{let qty=Number(invQty.value),price=Number(invPrice.value),attachments=await readImages(invFiles.files);let no=invNo.value.trim()||('INV-'+Date.now().toString().slice(-8));db.invoices.push({id:id(),type:invType.value,no,party:invParty.value.trim(),date:invDate.value,item:invItem.value.trim(),qty,price,total:qty*price,currency:invCurrency.value,notes:invNotes.value,attachments});e.target.reset();invQty.value=1;invDate.value=dateNow();updateInvoiceTotal();save();alert('تم حفظ الفاتورة ومرفقاتها')}catch(err){alert(err.message||'تعذر حفظ الفاتورة')}};
+function updateInvoiceTotal(){let total=Number(document.getElementById('invQty').value||0)*Number(document.getElementById('invPrice').value||0);document.getElementById('invTotalPreview').textContent='الإجمالي: '+money(total,document.getElementById('invCurrency').value)}
+['invQty','invPrice','invCurrency'].forEach(k=>document.getElementById(k).addEventListener('input',updateInvoiceTotal));
+function deleteProduct(pid){if(confirm('حذف الصنف؟')){db.products=db.products.filter(p=>p.id!==pid);save()}}
+function deleteCash(cid){if(confirm('حذف حركة الصندوق؟')){db.cash=db.cash.filter(c=>c.id!==cid);save()}}
+document.getElementById('productForm').onsubmit=e=>{e.preventDefault();db.products.push({id:id(),name:pName.value.trim(),sku:pSku.value.trim(),qty:Number(pQty.value),cost:Number(pCost.value||0),price:Number(pPrice.value||0),currency:pCurrency.value});e.target.reset();save();alert('تم حفظ الصنف')};
+document.getElementById('stockForm').onsubmit=e=>{e.preventDefault();let p=db.products.find(x=>x.id===sProduct.value),q=Number(sQty.value);if(!p||q<=0)return alert('اختر صنفاً وكمية صحيحة');if(sType.value==='out'&&p.qty<q)return alert('الكمية المتوفرة غير كافية');p.qty+=sType.value==='in'?q:-q;db.stockMoves.push({id:id(),product:p.id,type:sType.value,qty:q,date:dateNow(),note:sNote.value});e.target.reset();save();alert('تم تحديث المخزون')};
+document.getElementById('cashForm').onsubmit=e=>{e.preventDefault();db.cash.push({id:id(),type:cType.value,amount:Number(cAmount.value),currency:cCurrency.value,date:cDate.value,desc:cDesc.value});e.target.reset();cDate.value=dateNow();save()};
+document.getElementById('rateForm').onsubmit=e=>{e.preventDefault();db.rates[rateCurrency.value]=Number(rateValue.value);save();alert('تم حفظ سعر الصرف')};
+document.getElementById('convertForm').onsubmit=e=>{e.preventDefault();let a=cvFrom.value,b=cvTo.value,base=db.business.base||'YER',ra=Number(db.rates[a]||(a===base?1:0)),rb=Number(db.rates[b]||(b===base?1:0));if(!ra||!rb)return alert('أدخل أسعار صرف العملتين أولاً');let result=Number(cvAmount.value)*ra/rb;convertResult.textContent=money(result,b)};
+function shareBalance(){let a=db.accounts.find(x=>x.id===msgAccount.value);if(!a)return alert('اختر حساباً');let b=balance(a.id),msg=`مرحباً ${a.name}، رصيد حسابكم لدينا: ${money(Math.abs(b),a.currency)} ${b<0?'مدين':'دائن'}.
+${db.business.name||'حسابات خيرالله'}`;if(navigator.share)navigator.share({text:msg}).catch(()=>{});else if(navigator.clipboard){navigator.clipboard.writeText(msg).then(()=>alert('تم نسخ الرسالة للمشاركة'))}else alert(msg)}
+function setPin(){let v=pinInput.value;if(v.length<4)return alert('الرمز يجب أن يكون 4 أرقام أو أكثر');db.pin=v;save();pinInput.value='';alert('تم تعيين رمز القفل')}
+function removePin(){if(!db.pin)return alert('لا يوجد رمز محفوظ');let v=prompt('أدخل الرمز الحالي');if(v===db.pin){db.pin='';save();alert('تمت إزالة الرمز')}else alert('الرمز غير صحيح')}
+function lockNow(){if(!db.pin)return alert('عيّن رمزاً أولاً');document.body.innerHTML=`<div style="max-width:420px;margin:20vh auto;padding:22px;text-align:center"><h2>حسابات خيرالله مقفل</h2><p>أدخل رمز القفل للمتابعة</p><input id="unlockPin" type="password" inputmode="numeric"><button class="primary" style="margin-top:12px" onclick="if(document.getElementById('unlockPin').value===localStorage.getItem('khairallah_accounts_v1')&&false){};unlockApp()">فتح التطبيق</button></div>`;window.unlockApp=()=>{let raw=JSON.parse(localStorage.getItem(KEY)||'{}');if(document.getElementById('unlockPin').value===raw.pin)location.reload();else alert('رمز غير صحيح')}}
+
+oDate.value=dateNow();cDate.value=dateNow();invDate.value=dateNow();rFrom.value=new Date(new Date().getFullYear(),0,1).toISOString().slice(0,10);rTo.value=dateNow();render();renderReports();updateInvoiceTotal();
+</script></body></html>
